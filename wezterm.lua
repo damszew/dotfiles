@@ -20,6 +20,11 @@ end
 config.color_scheme = 'Dracula (Official)'
 config.hide_tab_bar_if_only_one_tab = true
 
+-- GNOME/Mutter has no server-side decorations for native Wayland clients and
+-- wezterm's own client-side ones are missing/broken, leaving a window with no
+-- titlebar or resize borders. Run through XWayland so GNOME draws them.
+config.enable_wayland = false
+
 -- Disable lingatures
 -- config.harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' }
 
