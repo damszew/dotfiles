@@ -78,6 +78,7 @@
     slack
     sccache
     appmanager.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (pkgs.callPackage ./pkgs/appimage-thumbnailer.nix {})
   ];
 
   programs.ssh = {
