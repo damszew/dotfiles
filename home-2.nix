@@ -1,4 +1,4 @@
-{ config, pkgs, nixgl, ... }: {
+{ config, pkgs, nixgl, appmanager, ... }: {
   home.username = "damian";
   home.homeDirectory = "/home/damian";
 
@@ -77,6 +77,7 @@
     taplo
     slack
     sccache
+    appmanager.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   programs.ssh = {
