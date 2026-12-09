@@ -36,7 +36,7 @@ nix-collect-garbage --delete-older-than 1w   # prune old generations
 
 - **nixGL** — a wrapper that patches OpenGL/GPU library paths so Nix-built apps can use the host system's GPU drivers. Required on non-NixOS machines with proprietary or hybrid GPUs. nixGL is a flake input; all flake inputs reach modules as `inputs` via `extraSpecialArgs`; packages are activated with `targets.genericLinux.nixGL.packages` and individual apps wrapped with `config.lib.nixGL.wrap <pkg>`.
 
-- **Notable files** — `wezterm.lua` is the WezTerm config read by `programs.wezterm` (wrapped with nixGL). `helix/` contains a standalone Helix config (legacy; the active config is in `modules/helix.nix`). `wallpaper.png` is referenced directly by its absolute path in dconf.
+- **Notable files** — `wezterm.lua` is the WezTerm config read by `programs.wezterm` (wrapped with nixGL). `wallpaper.png` is referenced directly by its absolute path in dconf.
 
 - **SSH agent** — `modules/1password.nix` sets `SSH_AUTH_SOCK` to `~/.1password/agent.sock` as a workaround for `git-bug` ignoring `IdentityAgent`.
 

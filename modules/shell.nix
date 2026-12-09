@@ -1,4 +1,10 @@
 {config, ...}: {
+  # Prepended to PATH via hm-session-vars, which every HM-managed shell sources.
+  home.sessionPath = [
+    "${config.home.homeDirectory}/.local/bin"
+    "${config.home.homeDirectory}/.cargo/bin"
+  ];
+
   programs.fish = {
     enable = true;
     shellAliases = {
@@ -17,9 +23,6 @@
     };
     interactiveShellInit = ''
       set -U fish_greeting
-
-      fish_add_path ${config.home.homeDirectory}/.cargo/bin
-      fish_add_path ${config.home.homeDirectory}/.local/bin
 
       # devenv hook fish | source
 
