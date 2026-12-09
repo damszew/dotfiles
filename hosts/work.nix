@@ -5,6 +5,7 @@
   imports = [
     # ../modules/gnome.nix       # if the desktop is GNOME
     # ../modules/1password.nix   # if 1Password is the SSH agent there too
+    # ../modules/sccache.nix     # global RUSTC_WRAPPER=sccache
   ];
 
   home.username = "damian"; # TODO: login name on the work machine

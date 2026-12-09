@@ -27,14 +27,7 @@
   # changes in each release.
   home.stateVersion = lib.mkDefault "24.05";
 
-  home.sessionVariables = {
-    EDITOR = "hx";
-
-    # Compilation cache for rust (rustup-managed toolchains in ~/.cargo/bin).
-    # Shared across all projects; size/eviction left at sccache defaults.
-    RUSTC_WRAPPER = "${pkgs.sccache}/bin/sccache";
-    SCCACHE_DIR = "${config.xdg.cacheHome}/sccache";
-  };
+  home.sessionVariables.EDITOR = "hx";
 
   programs.home-manager.enable = true;
 
@@ -63,7 +56,6 @@
     git-branchless
     commit-mono
     taplo
-    sccache
   ];
 
   programs.wezterm = {

@@ -8,6 +8,7 @@
   imports = [
     ../modules/gnome.nix
     ../modules/1password.nix
+    ../modules/sccache.nix
   ];
 
   home.username = "damian";

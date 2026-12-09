@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Nix-based dotfiles managed with [home-manager](https://github.com/nix-community/home-manager), split so most of the config can be reused on other machines (other Linux distros or macOS).
 
-- `flake.nix` — `mkHome { system, host }` builds one `homeConfiguration` per machine from `modules/common.nix` + the host file, and adds `modules/linux.nix` automatically when `system` is `*-linux`. Outputs: `tuxedo` (personal laptop, aliased as `damian@tuxedo` so a bare `home-manager switch --flake .` resolves to it) and `work` (template with TODOs).
-- `modules/common.nix` — cross-platform base: CLI packages, session vars, nix gc, wezterm, fonts; imports `shell.nix` (fish, starship, direnv, yazi, fzf, zoxide), `git.nix` (aliases and behaviour, no identity), `helix.nix`.
-- `modules/linux.nix` — non-NixOS Linux: nixGL (`targets.genericLinux`, wezterm wrapped with `config.lib.nixGL.wrap`), Wayland env vars, weekly `autoUpgrade`.
-- `modules/gnome.nix`, `modules/1password.nix` — opt-in, imported by host files. 1password.nix picks the right agent socket on Linux vs macOS.
+- `flake.nix` — `mkHome { system, host }` builds one `homeConfiguration` per machine from `modules/common.nix` + the host file, and adds `modules/linux.nix` automatically when `system` is `*-linux`. Outputs: `tuxedo` (personal laptop, aliased as `damian@tuxedo` so the bare `home-manager switch --flake .` used by the Linux autoUpgrade resolves to it) and `work` (template with TODOs; a Linux work host needs its own `user@hostname` alias for autoUpgrade to work).
+- `modules/common.nix` — cross-platform base: CLI packages, nix gc, wezterm, fonts; imports `shell.nix` (fish, starship, direnv, yazi, fzf, zoxide), `git.nix` (aliases and behaviour, no identity; `credential.helper` is `mkDefault "store"`), `helix.nix`.
+- `modules/linux.nix` — non-NixOS Linux: nixGL (`targets.genericLinux`, wezterm wrapped with `config.lib.nixGL.wrap`), Wayland env vars, weekly home-manager `autoUpgrade` (systemd, Linux only).
+- `modules/gnome.nix`, `modules/1password.nix`, `modules/sccache.nix` — opt-in, imported by host files. 1password.nix picks the right agent socket on Linux vs macOS; sccache.nix sets a global `RUSTC_WRAPPER`.
 - `hosts/<host>.nix` — per-machine: `home.username`, git `user.name`/`user.email`/`credential.helper`, personal apps.
 
 Rules: anything in `modules/common.nix` must work on every platform; machine identity (username, git email, credentials) belongs only in `hosts/`. Inside modules, use `pkgs.stdenv.hostPlatform.isDarwin` for platform branches, never in `imports` (infinite recursion); platform module selection happens in `mkHome`.
