@@ -9,19 +9,14 @@
 
   home.username = "damian"; # TODO: login name on the work machine
 
-  programs.git = {
-    # gitFull ships git-credential-libsecret on Linux.
-    package = pkgs.gitFull;
-    settings = {
-      user = {
-        name = "Damian Szewczyk"; # TODO
-        email = "TODO@work.example"; # TODO: work email
-      };
-      credential.helper =
-        if pkgs.stdenv.hostPlatform.isDarwin
-        then "osxkeychain"
-        else "libsecret";
+  programs.git.settings = {
+    user = {
+      name = "Damian Szewczyk"; # TODO
+      email = "TODO@work.example"; # TODO: work email
     };
+    # credential.helper defaults to "store" (modules/git.nix). To use the OS
+    # keychain instead, uncomment (libsecret also needs `programs.git.package = pkgs.gitFull;`):
+    # credential.helper = if pkgs.stdenv.hostPlatform.isDarwin then "osxkeychain" else "libsecret";
   };
 
   home.packages = with pkgs; [
