@@ -7,7 +7,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixGL.url = "github:nix-community/nixGL";
+    nixGL = {
+      url = "github:nix-community/nixGL";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     appmanager = {
       url = "github:kem-a/AppManager";
       inputs.nixpkgs.follows = "nixpkgs";

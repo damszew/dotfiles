@@ -37,7 +37,7 @@
       };
     };
   };
-  home.file."${config.xdg.configHome}/fish/themes/DraculaDynamic.theme".source =
+  xdg.configFile."fish/themes/DraculaDynamic.theme".source =
     ../fish/themes/DraculaDynamic.theme;
 
   programs.starship.enable = true;

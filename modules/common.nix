@@ -25,7 +25,7 @@
   # You can update Home Manager without changing this value. See
   # the Home Manager release notes for a list of state version
   # changes in each release.
-  home.stateVersion = lib.mkDefault "24.05";
+  home.stateVersion = lib.mkDefault "26.11";
 
   home.sessionVariables.EDITOR = "hx";
 
