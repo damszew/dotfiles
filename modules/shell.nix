@@ -1,0 +1,62 @@
+{config, ...}: {
+  programs.fish = {
+    enable = true;
+    shellAliases = {
+      l = "eza -l --icons --git -a";
+      ls = "eza";
+      ll = "eza --all --long --classify";
+      la = "eza --all";
+      lt = "eza --tree";
+
+      cat = "bat -p";
+      grep = "rg";
+
+      cp = "cp -v";
+      mv = "mv -v";
+      rm = "rm -v";
+    };
+    interactiveShellInit = ''
+      set -U fish_greeting
+
+      fish_add_path ${config.home.homeDirectory}/.cargo/bin
+      fish_add_path ${config.home.homeDirectory}/.local/bin
+
+      # devenv hook fish | source
+
+      # DraculaDynamic ships [light]/[dark] blocks; fish picks the block that
+      # matches $fish_terminal_color_theme (the terminal's reported background).
+      fish_config theme choose DraculaDynamic
+    '';
+    functions = {
+      # Reapply the theme whenever the terminal switches between a light and
+      # dark background, so open shells follow the system theme live.
+      _update_fish_theme = {
+        body = ''fish_config theme choose DraculaDynamic'';
+        onVariable = "fish_terminal_color_theme";
+        description = "Reapply DraculaDynamic when the terminal's light/dark background changes";
+      };
+    };
+  };
+  home.file."${config.xdg.configHome}/fish/themes/DraculaDynamic.theme".source =
+    ../fish/themes/DraculaDynamic.theme;
+
+  programs.starship.enable = true;
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+  programs.yazi = {
+    enable = true;
+    enableFishIntegration = true;
+    shellWrapperName = "yy";
+  };
+
+  # Ctrl-r for fuzzy find cmd history
+  # Ctrl-t for finding file paths
+  # Alt-c for fuzzy finding cd
+  programs.fzf.enable = true;
+  programs.zoxide = {
+    enable = true;
+    options = ["--cmd cd"];
+  };
+}

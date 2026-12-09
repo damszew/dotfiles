@@ -15,6 +15,12 @@
     home-manager switch --flake .#tuxedo
     ```
 
+#### New machine
+
+1. Fill in `hosts/work.nix` (username, git name/email) or copy it to `hosts/<name>.nix`.
+2. In `flake.nix`, set the `system` of its `mkHome` entry (`x86_64-linux`, `aarch64-darwin`, ...).
+3. Activate with `nix run home-manager/master -- switch --flake .#work`.
+
 #### Other software
 
 ```plain

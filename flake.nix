@@ -14,23 +14,41 @@
     };
   };
 
-  outputs = inputs@{ self, nixpkgs, home-manager, ... }:
-    let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
+  outputs = inputs @ {
+    self,
+    nixpkgs,
+    home-manager,
+    ...
+  }: let
+    # One home-manager configuration per machine: shared modules, plus the
+    # platform module for Linux, plus the host's own file.
+    mkHome = {
+      system,
+      host,
+    }:
+      home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+        modules =
+          [./modules/common.nix host]
+          ++ nixpkgs.lib.optional (nixpkgs.lib.hasSuffix "-linux" system) ./modules/linux.nix;
+        extraSpecialArgs = {inherit inputs;};
       };
-    in
-    {
-      homeConfigurations.tuxedo = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-
-        modules = [ ./home.nix ];
-        extraSpecialArgs = { nixgl = inputs.nixGL; appmanager = inputs.appmanager; };
+  in {
+    homeConfigurations = {
+      tuxedo = mkHome {
+        system = "x86_64-linux";
+        host = ./hosts/tuxedo.nix;
       };
       # `home-manager switch --flake .` (used by autoUpgrade) resolves user@host first
-      homeConfigurations."damian@tuxedo" = self.homeConfigurations.tuxedo;
+      "damian@tuxedo" = self.homeConfigurations.tuxedo;
 
+      work = mkHome {
+        system = "x86_64-linux"; # or "aarch64-darwin" for an Apple Silicon Mac
+        host = ./hosts/work.nix;
+      };
     };
+  };
 }
