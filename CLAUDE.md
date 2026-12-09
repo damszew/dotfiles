@@ -36,8 +36,8 @@ nix-collect-garbage --delete-older-than 1w   # prune old generations
 
 - **nixGL** — a wrapper that patches OpenGL/GPU library paths so Nix-built apps can use the host system's GPU drivers. Required on non-NixOS machines with proprietary or hybrid GPUs. nixGL is a flake input; all flake inputs reach modules as `inputs` via `extraSpecialArgs`; packages are activated with `targets.genericLinux.nixGL.packages` and individual apps wrapped with `config.lib.nixGL.wrap <pkg>`.
 
-- **Notable files** — `wezterm.lua` is the WezTerm config read by `programs.wezterm` (wrapped with nixGL). `wallpaper.png` is referenced directly by its absolute path in dconf.
+- **Config files** — non-Nix config lives in `config/<app>/` and is pulled in by modules with relative paths: `config/wezterm/wezterm.lua` (read by `programs.wezterm`, wrapped with nixGL), `config/fish/themes/`, `config/wallpapers/` (`wallpaper.png` is copied into the nix store and set via dconf in `gnome.nix`). `config/wallpapers/forrest.jpg` is kept as an alternative and not wired in.
 
 - **SSH agent** — `modules/1password.nix` sets `SSH_AUTH_SOCK` to `~/.1password/agent.sock` as a workaround for `git-bug` ignoring `IdentityAgent`.
 
-- The repo must be cloned to `~/dotfiles` for the wallpaper path to resolve correctly.
+- The repo must be cloned to `~/dotfiles`: `services.home-manager.autoUpgrade.flakeDir` in `modules/linux.nix` points there.

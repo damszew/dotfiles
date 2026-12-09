@@ -41,7 +41,7 @@
     };
   };
   xdg.configFile."fish/themes/DraculaDynamic.theme".source =
-    ../fish/themes/DraculaDynamic.theme;
+    ../config/fish/themes/DraculaDynamic.theme;
 
   programs.starship.enable = true;
   programs.direnv = {

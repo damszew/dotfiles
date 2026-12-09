@@ -1,8 +1,11 @@
-{config, ...}: {
+let
+  # Copied into the nix store, so it doesn't depend on where the repo is cloned.
+  wallpaper = "file://${../config/wallpapers/wallpaper.png}";
+in {
   dconf.settings = {
     "org/gnome/desktop/background" = {
-      picture-uri = "file://${config.home.homeDirectory}/dotfiles/wallpaper.png";
-      picture-uri-dark = "file://${config.home.homeDirectory}/dotfiles/wallpaper.png";
+      picture-uri = wallpaper;
+      picture-uri-dark = wallpaper;
     };
 
     "org/gnome/desktop/wm/keybindings" = {
