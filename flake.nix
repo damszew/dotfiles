@@ -23,18 +23,10 @@
       };
     in
     {
-      homeConfigurations.damian = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-
-        modules = [ ./home.nix ];
-
-        # Optionally use extraSpecialArgs
-        # to pass through arguments to home.nix
-      };
       homeConfigurations.tuxedo = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
 
-        modules = [ ./home-2.nix ];
+        modules = [ ./home.nix ];
         extraSpecialArgs = { nixgl = inputs.nixGL; appmanager = inputs.appmanager; };
       };
       # `home-manager switch --flake .` (used by autoUpgrade) resolves user@host first

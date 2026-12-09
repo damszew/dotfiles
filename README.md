@@ -8,11 +8,11 @@
 2. Clone this repo to `${HOME}/dotfiles` directory and `cd` there.
 3. Activate config with:
     ```shell
-    nix run home-manager/master -- switch --flake .#damian
+    nix run home-manager/master -- switch --flake .#tuxedo
     ```
 4. Subsequent calls cal be done via `home-manager`:
     ```shell
-    home-manager switch --flake .#damian
+    home-manager switch --flake .#tuxedo
     ```
 
 #### Other software

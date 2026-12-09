@@ -1,12 +1,4 @@
-{ config, pkgs, ... }: {
-  nixpkgs.overlays = [
-    (final: prev: {
-      _1password-gui = prev._1password-gui.override {
-        polkitPolicyOwners = [ "damian" ];
-      };
-    })
-  ];
-
+{ config, pkgs, nixgl, appmanager, ... }: {
   home.username = "damian";
   home.homeDirectory = "/home/damian";
 
@@ -26,6 +18,25 @@
 
     # Fix for `git-bug` not using `IdentityAgent`
     SSH_AUTH_SOCK = "${config.home.homeDirectory}/.1password/agent.sock";
+
+    # Compilation cache for rust (rustup-managed toolchains in ~/.cargo/bin).
+    # Shared across all projects; size/eviction left at sccache defaults.
+    RUSTC_WRAPPER = "${pkgs.sccache}/bin/sccache";
+    SCCACHE_DIR = "${config.xdg.cacheHome}/sccache";
+
+    # Wayland: Electron apps (VSCode, Slack, Discord, Obsidian)
+    NIXOS_OZONE_WL = "1";
+    ELECTRON_OZONE_PLATFORM_HINT = "auto";
+
+    # Wayland: Firefox / Mozilla apps
+    MOZ_ENABLE_WAYLAND = "1";
+
+    # Wayland: Qt apps (prefer Wayland, fall back to XCB/X11)
+    QT_QPA_PLATFORM = "wayland;xcb";
+    QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
+
+    # Wayland: GTK apps (prefer Wayland, fall back to X11)
+    GDK_BACKEND = "wayland,x11";
   };
 
   programs.home-manager.enable = true;
@@ -52,10 +63,12 @@
     just
     ripgrep
     lazygit
-    git-town
     fd
     jq
-    vscode # May cause problems with extensions on NixOS
+    gh
+    devenv
+    git-branchless
+    vscode
     spotify
     obsidian
     discord
@@ -63,14 +76,15 @@
     commit-mono
     taplo
     slack
+    sccache
+    appmanager.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (pkgs.callPackage ./pkgs/appimage-thumbnailer.nix {})
   ];
 
   programs.ssh = {
     enable = true;
-    extraConfig = ''
-      Host *
-          IdentityAgent ~/.1password/agent.sock
-    '';
+    enableDefaultConfig = false;
+    settings."*".identityAgent = "~/.1password/agent.sock";
   };
 
   programs.fish = {
@@ -93,20 +107,26 @@
       set -U fish_greeting
 
       fish_add_path /home/damian/.cargo/bin
-      fish_add_path /home/damian/.config/herd-lite/bin
+      fish_add_path /home/damian/.local/bin
 
-      fish_config theme choose "Dracula Official"
+      # devenv hook fish | source
+
+      # DraculaDynamic ships [light]/[dark] blocks; fish picks the block that
+      # matches $fish_terminal_color_theme (the terminal's reported background).
+      fish_config theme choose DraculaDynamic
     '';
+    functions = {
+      # Reapply the theme whenever the terminal switches between a light and
+      # dark background, so open shells follow the system theme live.
+      _update_fish_theme = {
+        body = ''fish_config theme choose DraculaDynamic'';
+        onVariable = "fish_terminal_color_theme";
+        description = "Reapply DraculaDynamic when the terminal's light/dark background changes";
+      };
+    };
   };
-  home.file."${config.xdg.configHome}/fish/themes/Dracula Official.theme" = {
-    source = pkgs.fetchFromGitHub
-      {
-        owner = "dracula";
-        repo = "fish";
-        rev = "269cd7d76d5104fdc2721db7b8848f6224bdf554";
-        sha256 = "Hyq4EfSmWmxwCYhp3O8agr7VWFAflcUe8BUKh50fNfY=";
-      } + "/themes/Dracula Official.theme";
-  };
+  home.file."${config.xdg.configHome}/fish/themes/DraculaDynamic.theme".source =
+    ./fish/themes/DraculaDynamic.theme;
 
   programs.starship.enable = true;
   programs.direnv = {
@@ -116,16 +136,13 @@
   programs.yazi = {
     enable = true;
     enableFishIntegration = true;
+    shellWrapperName = "yy";
   };
-  
-  # OpenGL problems on non-NixOs distros
-  # programs.wezterm = {
-  #   enable = true;
-  #   extraConfig = builtins.readFile ./wezterm.lua;
-  # };
 
-  home.file."${config.xdg.configHome}/wezterm/wezterm.lua" = {
-    source = ./wezterm.lua;
+  programs.wezterm = {
+    enable = true;
+    package = config.lib.nixGL.wrap pkgs.wezterm;
+    extraConfig = builtins.readFile ./wezterm.lua;
   };
 
   # Ctrl-r for fuzzy find cmd history
@@ -139,23 +156,26 @@
 
   programs.git = {
     enable = true;
-    package = pkgs.gitFull;
 
-    userName = "damszew";
-    userEmail = "damian.szewczyk111@gmail.com";
-    aliases = {
-      s = "status -s";
-      l = "log --decorate --oneline -10 --graph";
-      lb = "l --branches";
-      b = "branch";
-      showfiles = "show --name-only";
-      amend = "commit --amend --all --no-edit";
-      co = "checkout";
-      cr = "cherry-pick";
-    };
-    extraConfig = {
+    settings = {
+      user = {
+        name = "damszew";
+        email = "damian.szewczyk111@gmail.com";
+      };
+
+      alias = {
+        s = "status -s";
+        l = "log --decorate --oneline -10 --graph";
+        lb = "l --branches";
+        b = "branch";
+        showfiles = "show --name-only";
+        amend = "commit --amend --all --no-edit";
+        co = "checkout";
+        cr = "cherry-pick";
+      };
+
       push.autoSetupRemote = true;
-      credential.helper = "libsecret";
+      credential.helper = "store";
       format.pretty = "format:%C(yellow)%h%Creset -%C(bold red)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset";
     };
   };
@@ -203,7 +223,6 @@
         {
           name = "nix";
           auto-format = true;
-          formatter.command = "alejandra"; # For some reason `nil` doesn't fmt devenv.nix;
         }
         {
           name = "toml";
@@ -225,19 +244,6 @@
   };
 
   dconf.settings = {
-    "org/gnome/shell" = {
-      favorite-apps = [
-        "org.gnome.Nautilus.desktop"
-        "code.desktop"
-        "google-chrome.desktop"
-        "1password.desktop"
-        "discord.desktop"
-      ];
-    };
-    "org/gnome/desktop/interface" = {
-      enable-hot-corners = false;
-    };
-
     "org/gnome/desktop/background" = {
       picture-uri = "file:///home/damian/dotfiles/wallpaper.png";
       picture-uri-dark = "file:///home/damian/dotfiles/wallpaper.png";
@@ -271,8 +277,9 @@
     };
   };
 
-  # services.dropbox.enable = true;
-
-  targets.genericLinux.enable = true;
+  targets.genericLinux = {
+    enable = true;
+    nixGL.packages = nixgl.packages;
+  };
   fonts.fontconfig.enable = true;
 }
