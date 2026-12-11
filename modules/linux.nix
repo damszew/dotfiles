@@ -1,7 +1,10 @@
-# Non-NixOS Linux (any distro): nixGL for GPU apps, Wayland hints, systemd
-# timers for auto-upgrade.
+# Non-NixOS Linux (any distro), headless or not: genericLinux integration,
+# nixGL for GPU apps, Wayland hints, systemd timers for auto-upgrade.
+# nixGL costs nothing until something is wrapped with config.lib.nixGL.wrap,
+# so headless hosts (SSH, WSL) don't pull in its GL stack.
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -11,7 +14,8 @@
     nixGL.packages = inputs.nixGL.packages;
   };
 
-  programs.wezterm.package = config.lib.nixGL.wrap pkgs.wezterm;
+  # Only when desktop.nix enables wezterm.
+  programs.wezterm.package = lib.mkIf config.programs.wezterm.enable (config.lib.nixGL.wrap pkgs.wezterm);
 
   home.sessionVariables = {
     # Wayland: Electron apps (VSCode, Slack, Discord, Obsidian)

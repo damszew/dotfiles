@@ -3,6 +3,7 @@
 # (x86_64-linux, aarch64-darwin, ...). Fill in the TODOs below.
 {pkgs, ...}: {
   imports = [
+    # ../modules/desktop.nix     # wezterm + fonts; skip on SSH-only machines
     # ../modules/gnome.nix       # if the desktop is GNOME
     # ../modules/1password.nix   # if 1Password is the SSH agent there too
     # ../modules/sccache.nix     # global RUSTC_WRAPPER=sccache

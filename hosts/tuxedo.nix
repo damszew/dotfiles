@@ -6,6 +6,7 @@
 }: {
   # common.nix and linux.nix are added by mkHome in flake.nix.
   imports = [
+    ../modules/desktop.nix
     ../modules/gnome.nix
     ../modules/1password.nix
     ../modules/sccache.nix
